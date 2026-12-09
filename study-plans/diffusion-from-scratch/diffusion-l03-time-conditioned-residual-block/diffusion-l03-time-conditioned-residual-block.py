@@ -5,7 +5,6 @@ def time_residual_block(x: torch.Tensor, time_embedding: torch.Tensor, params: d
     """
     Returns the block output of shape (B, C_out, H, W) with the dtype of x.
     """
-    B, C_in, H, W = x.shape
     tau = F.linear(F.silu(time_embedding), params['time_weight'], params['time_bias'])
     gn1 = F.group_norm(x, num_groups, params['norm1_weight'], params['norm1_bias'])
     h = F.conv2d(F.silu(gn1), params['conv1_weight'], bias=params['conv1_bias'], stride=1, padding=1) + tau[:, :, None, None]
@@ -15,5 +14,4 @@ def time_residual_block(x: torch.Tensor, time_embedding: torch.Tensor, params: d
         skip = F.conv2d(x, params['skip_weight'], bias=params['skip_bias'])
     else:
         skip = x
-
     return skip + h
